@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>냠냠</title>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#111;
+  --card:#F0EBE5;--card2:#E8E2DC;--card3:#E0D9D2;
+  --line:#D5CEC7;--line2:#DAD3CC;
+  --or:#FF6B2B;--or2:#FF8C50;--or-dim:#FFF0EA;
+  --gr:#15803D;--gr-bg:#D1FAE5;--gr-bd:#A7F3D0;
+  --yw:#B45309;--yw-bg:#FEF3C7;--yw-bd:#FDE68A;
+  --rd:#B91C1C;--rd-bg:#FEE2E2;--rd-bd:#FECACA;
+  --pu:#6D28D9;--pu-bg:#EDE9FE;--pu-bd:#DDD6FE;
+  --t1:#111;--t2:#555;--t3:#999;
+  --dt1:#F0F0F0;--dt2:#AAA;--dt3:#666;
+}
+html,body{height:100%;background:#000;color:var(--dt1);font-family:'Pretendard',sans-serif;-webkit-font-smoothing:antialiased;}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:390px;margin:0 auto;background:var(--bg);position:fixed;top:0;left:0;right:0;bottom:0;margin:0 auto;overflow:hidden;}
+
+/* 스플래시 */
+#splash{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;transition:opacity .5s,transform .5s;}
+#splash.hide{opacity:0;transform:scale(1.04);pointer-events:none;}
+.sp-icon{width:76px;height:76px;background:var(--or);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:2.4rem;margin-bottom:20px;box-shadow:0 8px 32px rgba(255,107,43,.4);}
+.sp-name{font-size:2.2rem;font-weight:900;letter-spacing:-1.5px;margin-bottom:4px;}
+.sp-name b{color:var(--or);}
+.sp-tag{font-size:.7rem;color:var(--dt3);letter-spacing:2.5px;margin-bottom:36px;}
+.sp-bar{width:72px;height:2px;background:#222;border-radius:2px;overflow:hidden;}
+.sp-fill{height:100%;background:var(--or);animation:spLoad 2s ease-out forwards;}
+@keyframes spLoad{from{width:0}to{width:100%}}
+
+/* 헤더 */
+.hdr{padding:52px 20px 0;flex-shrink:0;}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.logo{display:flex;align-items:center;gap:9px;}
+.logo-mark{width:34px;height:34px;background:var(--or);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+.logo-text{font-size:1.18rem;font-weight:900;letter-spacing:-.5px;}
+.logo-text b{color:var(--or);}
+.hdr-r{display:flex;align-items:center;gap:8px;}
+.live-chip{display:inline-flex;align-items:center;gap:5px;font-size:.65rem;font-weight:700;color:var(--gr);background:var(--gr-bg);padding:5px 10px;border-radius:20px;border:1px solid var(--gr-bd);}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--gr);animation:blink 1.4s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.notif-btn{width:36px;height:36px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;position:relative;}
+.notif-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--or);border-radius:50%;border:2px solid var(--bg);}
+.tabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:16px;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;display:flex;align-items:center;gap:6px;padding:9px 15px;border-radius:22px;font-size:.8rem;font-weight:600;border:1.5px solid rgba(255,255,255,.1);background:transparent;color:var(--dt3);cursor:pointer;transition:all .2s;font-family:inherit;}
+.tab.on{background:var(--or);border-color:var(--or);color:#fff;}
+.tab-dot{width:7px;height:7px;border-radius:50%;}
+
+/* 스크롤 */
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:80px;min-height:0;}
+.scroll::-webkit-scrollbar{display:none;}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;padding:22px 20px 10px;}
+.sec-hd h2{font-size:1rem;font-weight:800;color:var(--dt1);}
+.sec-hd span{font-size:.75rem;color:var(--dt3);}
+
+/* 활성 배너 */
+
+/* GPS 경고 */
+.gps-warn{margin:0 16px 8px;background:var(--yw-bg);border:1px solid var(--yw-bd);border-radius:12px;padding:11px 14px;display:none;align-items:center;gap:10px;}
+.gps-warn.show{display:flex;}
+.gw-txt{font-size:.8rem;font-weight:600;color:var(--yw);}
+
+/* 학식 카드 */
+.canteen{margin:0 16px 8px;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.12);}
+.cc-head{padding:20px 20px 16px;}
+.cc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;}
+.cc-name{font-size:1.05rem;font-weight:800;color:var(--t1);margin-bottom:3px;}
+.cc-loc{font-size:.7rem;color:var(--t3);line-height:1.55;}
+.chip{font-size:.7rem;font-weight:700;padding:5px 11px;border-radius:20px;flex-shrink:0;}
+.chip-open{background:var(--gr-bg);color:var(--gr);border:1px solid var(--gr-bd);}
+.chip-busy{background:var(--yw-bg);color:var(--yw);border:1px solid var(--yw-bd);}
+
+/* 전체 대기 — 혼잡도 계산 전용 (UI 노출 최소화) */
+.cong-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.cong-row-left{display:flex;align-items:center;gap:8px;}
+.cong-lbl{font-size:.78rem;color:var(--t2);font-weight:500;}
+.cong-v{font-size:.95rem;font-weight:900;}
+.cong-track{height:8px;background:var(--card3);border-radius:4px;overflow:hidden;}
+.cong-bar{height:100%;border-radius:4px;transition:width 1s ease,background 1s ease;}
+
+/* 알람 아이콘 버튼 */
+.alarm-icon-btn{display:flex;align-items:center;gap:5px;margin-left:auto;padding:6px 12px;border-radius:20px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-family:inherit;transition:all .18s;font-size:.95rem;color:var(--dt2);}
+.alarm-icon-btn.active{border-color:var(--or);background:var(--or-dim);}
+.alarm-icon-label{font-size:.68rem;font-weight:700;color:var(--dt3);}
+.alarm-icon-btn.active .alarm-icon-label{color:var(--or);}
+.alarm-panel{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:12px;padding:10px 14px;margin-bottom:6px;border:1px solid var(--line2);}
+.alarm-panel-lbl{font-size:.72rem;color:var(--t1);font-weight:600;white-space:nowrap;}
+.alarm-chips{display:flex;gap:6px;}
+.achip{font-size:.72rem;font-weight:600;padding:5px 12px;border-radius:20px;border:1.5px solid var(--line);background:transparent;color:var(--t3);cursor:pointer;transition:all .18s;font-family:inherit;}
+.achip.on{border-color:var(--or);color:var(--or);background:var(--or-dim);}
+
+/* ── 메뉴 리스트 (핵심) ── */
+.menu-list{border-top:1.5px solid var(--line2);margin-top:14px;}
+.menu-item{padding:18px 22px;border-bottom:1px solid var(--line2);}
+.menu-item:last-child{border-bottom:none;padding-bottom:22px;}
+.mi-top-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.mi-accent{width:4px;border-radius:2px;flex-shrink:0;align-self:stretch;min-height:60px;}
+.mi-body{flex:1;min-width:0;}
+.mi-name{font-size:.97rem;font-weight:800;color:var(--t1);margin-bottom:2px;}
+.mi-desc{font-size:.72rem;color:var(--t3);margin-bottom:2px;}
+.mi-price{font-size:.88rem;font-weight:700;color:var(--or);}
+.mi-stats{flex-shrink:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.mi-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card2);border-radius:16px;padding:12px 10px;border:1.5px solid var(--line2);min-width:68px;}
+.mi-stat-n{font-size:2.8rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;}
+.mi-stat-l{font-size:.62rem;color:var(--t3);margin-top:5px;font-weight:700;letter-spacing:.2px;white-space:nowrap;}
+.mi-btn{width:100%;margin-top:10px;font-size:.88rem;font-weight:800;padding:13px 0;border-radius:13px;border:none;background:var(--or);color:#fff;cursor:pointer;font-family:inherit;transition:all .18s;box-shadow:0 4px 14px rgba(255,107,43,.28);}
+.mi-btn:hover{background:var(--or2);}
+.mi-btn:active{transform:scale(.98);}
+.mi-btn.waiting{background:var(--or-dim);color:var(--or);box-shadow:none;border:1.5px solid var(--or);}
+.mi-btn.sold{background:var(--card3);color:var(--t3);box-shadow:none;cursor:not-allowed;}
+
+/* 카페 카드 */
+.cafe-card{margin:0 16px 8px;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.12);}
+.cafe-top{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;}
+.cafe-id{display:flex;align-items:center;gap:11px;}
+.cafe-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.cafe-nm{font-size:.95rem;font-weight:800;color:var(--t1);margin-bottom:3px;}
+.cafe-lc{font-size:.7rem;color:var(--t3);}
+.divider{height:1px;background:var(--line2);margin:0 20px;}
+.cafe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px;}
+.cg{background:var(--card2);border-radius:14px;padding:14px 8px;cursor:pointer;transition:all .18s;border:2px solid transparent;text-align:center;}
+.cg:hover{border-color:rgba(109,40,217,.3);}
+.cg:active{transform:scale(.95);}
+.cg-em{font-size:1.6rem;display:block;margin-bottom:6px;}
+.cg-nm{font-size:.74rem;font-weight:700;color:var(--t1);margin-bottom:2px;}
+.cg-pr{font-size:.65rem;color:var(--or);font-weight:600;}
+.cafe-foot{padding:0 16px 18px;}
+.btn-c{width:100%;padding:15px;border-radius:14px;font-size:.93rem;font-weight:800;border:none;cursor:pointer;font-family:inherit;transition:all .18s;color:#fff;}
+
+/* 네비 */
+.bnav{position:absolute;bottom:0;left:0;right:0;background:rgba(13,13,13,.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:1fr 1fr 1fr;z-index:100;padding-bottom:env(safe-area-inset-bottom,0);}
+.nv{display:flex;flex-direction:column;align-items:center;padding:12px 0 11px;gap:4px;cursor:pointer;border:none;background:transparent;font-family:inherit;color:var(--dt3);font-size:.67rem;font-weight:600;transition:color .18s;}
+.nv.on{color:var(--or);}
+.nv-i{font-size:1.3rem;line-height:1;}
+
+/* 오버레이/시트 */
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:200;display:flex;flex-direction:column;justify-content:flex-end;opacity:0;pointer-events:none;transition:opacity .25s ease;}
+.overlay.open{opacity:1;pointer-events:all;}
+.sheet{background:var(--card);border-radius:28px 28px 0 0;transform:translateY(100%);transition:transform .36s cubic-bezier(.32,.72,0,1);max-height:92dvh;overflow-y:auto;}
+.sheet::-webkit-scrollbar{display:none;}
+.overlay.open .sheet{transform:translateY(0);}
+.sh-handle{width:36px;height:4px;border-radius:2px;background:var(--line);margin:14px auto 0;}
+.sh-hdr{padding:20px 22px 16px;border-bottom:1px solid var(--line2);}
+.sh-title{font-size:1.2rem;font-weight:800;color:var(--t1);margin-bottom:4px;}
+.sh-sub{font-size:.82rem;color:var(--t2);}
+.sh-body{padding:16px 22px;}
+.sh-sec{font-size:.66rem;font-weight:700;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;}
+
+/* 웨이팅 시트 내부 */
+.gps-row{display:flex;align-items:center;gap:9px;background:var(--card2);border-radius:12px;padding:13px 14px;margin-bottom:16px;border:1px solid var(--line2);}
+.gd{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.gd-chk{background:var(--yw);animation:blink 1s infinite;}
+.gd-ok{background:var(--gr);}
+.gps-txt{font-size:.83rem;font-weight:600;color:var(--t1);}
+.penalty{background:var(--rd-bg);border:1px solid var(--rd-bd);border-radius:12px;padding:13px 14px;margin-bottom:16px;}
+.pen-t{font-size:.75rem;font-weight:700;color:var(--rd);margin-bottom:4px;}
+.pen-b{font-size:.72rem;color:var(--rd);opacity:.75;line-height:1.6;}
+
+/* 메뉴 선택 카드 (웨이팅 시트) */
+.msc{display:flex;align-items:center;gap:11px;background:var(--card2);border-radius:14px;padding:15px 14px;margin-bottom:8px;cursor:pointer;border:2px solid transparent;transition:all .18s;}
+.msc.s1{border-color:var(--or);background:var(--or-dim);}
+.msc.s2{border-color:var(--yw);background:var(--yw-bg);}
+.msc:active{transform:scale(.99);}
+.msc-rank{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0;}
+.r1{background:var(--or);color:#fff;}.r2{background:var(--yw);color:#fff;}.r0{background:var(--line);color:var(--t3);}
+.msc-nm{font-size:.93rem;font-weight:700;color:var(--t1);margin-bottom:3px;}
+.msc-mt{font-size:.74rem;color:var(--t3);}
+.msc-sold{opacity:.45;pointer-events:none;}
+
+/* CTA */
+.sh-cta{padding:0 22px 10px;}
+.cta{width:100%;padding:17px;border-radius:16px;background:var(--or);color:#fff;font-size:1rem;font-weight:800;border:none;cursor:pointer;font-family:inherit;transition:all .18s;box-shadow:0 4px 16px rgba(255,107,43,.25);}
+.cta:hover{background:var(--or2);}
+.cta:disabled{background:var(--card3);color:var(--t3);box-shadow:none;cursor:not-allowed;}
+.cta-hint{text-align:center;font-size:.71rem;color:var(--t3);margin-top:9px;line-height:1.5;}
+
+/* 카페 주문 시트 */
+.co-item{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line2);}
+.co-item:last-child{border-bottom:none;}
+.co-l{display:flex;align-items:center;gap:11px;}
+.co-em{font-size:1.5rem;}
+.co-nm{font-size:.93rem;font-weight:700;color:var(--t1);margin-bottom:2px;}
+.co-pr{font-size:.74rem;color:var(--t3);}
+.opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.opt-b{padding:4px 11px;border-radius:20px;font-size:.72rem;font-weight:600;border:1.5px solid var(--line);background:transparent;color:var(--t2);cursor:pointer;transition:all .18s;font-family:inherit;}
+.opt-b.on{background:var(--or);border-color:var(--or);color:#fff;}
+.qty-ctrl{display:flex;align-items:center;gap:10px;}
+.qb{width:32px;height:32px;border-radius:50%;background:var(--card2);border:1.5px solid var(--line);cursor:pointer;color:var(--t1);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;transition:all .18s;}
+.qb:hover{background:var(--or);border-color:var(--or);color:#fff;}
+.qn{font-size:.95rem;font-weight:700;min-width:20px;text-align:center;color:var(--t1);font-variant-numeric:tabular-nums;}
+.order-sum{background:var(--card2);border-radius:14px;padding:14px;margin:0 22px 12px;border:1px solid var(--line2);}
+.os-row{display:flex;justify-content:space-between;font-size:.83rem;color:var(--t2);margin-bottom:7px;}
+.os-row:last-child{margin-bottom:0;font-weight:800;font-size:.96rem;color:var(--t1);}
+.os-div{height:1px;background:var(--line2);margin:8px 0;}
+
+/* 완료 시트 */
+.done-wrap{padding:0 22px 12px;}
+.done-em{font-size:3.4rem;text-align:center;display:block;margin:24px 0 10px;}
+.done-h{font-size:1.35rem;font-weight:900;text-align:center;color:var(--t1);margin-bottom:6px;}
+.done-sub{font-size:.84rem;color:var(--t2);text-align:center;line-height:1.7;margin-bottom:24px;}
+.ticket{background:var(--card2);border-radius:20px;padding:20px;margin-bottom:20px;position:relative;border:1px solid var(--line2);}
+.ticket::before,.ticket::after{content:'';position:absolute;width:22px;height:22px;border-radius:50%;background:var(--card);top:50%;transform:translateY(-50%);border:1px solid var(--line2);}
+.ticket::before{left:-11px;}.ticket::after{right:-11px;}
+.t-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.t-row:last-child{margin-bottom:0;}
+.t-l{font-size:.74rem;color:var(--t3);}
+.t-v{font-size:.9rem;font-weight:700;color:var(--t1);}
+.t-num{font-size:3rem;font-weight:900;color:var(--or);text-align:center;display:block;margin:10px 0 5px;font-variant-numeric:tabular-nums;}
+.t-div{border:none;border-top:1.5px dashed var(--line);margin:14px 0;}
+.t-item{background:var(--card);border-radius:10px;padding:10px 14px;margin:6px 0;border:1px solid var(--line2);}
+.t-iname{font-size:.87rem;font-weight:700;color:var(--t1);}
+.t-iopt{font-size:.7rem;color:var(--t3);margin-top:2px;}
+
+/* 내 현황 */
+.my-pg{padding:16px;}
+.prog-card{background:var(--card);border-radius:24px;padding:22px;margin-bottom:12px;position:relative;box-shadow:0 2px 16px rgba(0,0,0,.1);}
+.prog-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;pointer-events:none;}
+.pc-wait::before{background:linear-gradient(90deg,var(--or),var(--or2));}
+.pc-order::before{background:linear-gradient(90deg,var(--pu),#A78BFA);}
+.pc-eye{font-size:.63rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:4px;margin-top:4px;}
+.pc-title{font-size:1.1rem;font-weight:800;color:var(--t1);margin-bottom:18px;}
+.pc-main{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;}
+.pc-big{font-size:4.5rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;}
+.pc-wait .pc-big{color:var(--or);}
+.pc-order .pc-big{color:var(--pu);}
+.pc-unit{font-size:.76rem;color:var(--t3);margin-top:6px;font-weight:600;}
+.pc-side{text-align:right;}
+.pc-side-lbl{font-size:.68rem;color:var(--t3);margin-bottom:4px;}
+.pc-side-val{font-size:1.1rem;font-weight:800;color:var(--t1);}
+.status-box{border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:.83rem;font-weight:700;line-height:1.4;}
+.sb-prep{background:var(--pu-bg);border:1px solid var(--pu-bd);color:var(--pu);}
+.sb-ready{background:var(--gr-bg);border:1px solid var(--gr-bd);color:var(--gr);}
+.minfo{background:var(--card2);border-radius:14px;padding:14px 16px;border:1px solid var(--line2);margin-bottom:16px;}
+.minfo-row{display:flex;align-items:center;gap:9px;margin-bottom:8px;}
+.minfo-row:last-child{margin-bottom:0;}
+.mtag{font-size:.63rem;font-weight:800;padding:3px 8px;border-radius:8px;}
+.mt1{background:var(--or);color:#fff;}.mt2{background:var(--yw);color:#fff;}.mto{background:var(--pu);color:#fff;}
+.minfo-nm{font-size:.87rem;font-weight:700;color:var(--t1);}
+.minfo-pr{font-size:.74rem;color:var(--t3);margin-left:auto;}
+.rank-cancel{margin-left:8px;font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:20px;border:1.5px solid var(--rd-bd);background:var(--rd-bg);color:var(--rd);cursor:pointer;font-family:inherit;transition:all .18s;flex-shrink:0;}
+.rank-cancel:hover{background:var(--rd);color:#fff;}
+.rank-add{margin-left:auto;font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:20px;border:1.5px solid var(--or);background:var(--or-dim);color:var(--or);cursor:pointer;font-family:inherit;transition:all .18s;flex-shrink:0;}
+.rank-add:hover{background:var(--or);color:#fff;}
+.rank-btn-row{display:flex;gap:8px;margin-bottom:14px;}
+.rank-btn{flex:1;padding:10px 0;border-radius:12px;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .18s;border:1.5px solid;}
+.rank-btn:active{transform:scale(.97);}
+.rank-btn-change{background:var(--or-dim);color:var(--or);border-color:var(--or);}
+.rank-btn-change:hover{background:var(--or);color:#fff;}
+.rank-btn-del{background:var(--rd-bg);color:var(--rd);border-color:var(--rd-bd);}
+.rank-btn-del:hover{background:var(--rd);color:#fff;}
+.rank-btn-add{background:var(--gr-bg);color:var(--gr);border-color:var(--gr-bd);}
+.rank-btn-add:hover{background:var(--gr);color:#fff;}
+.notif-row{display:flex;gap:8px;margin-bottom:16px;}
+.nc{flex:1;display:flex;align-items:center;gap:7px;background:var(--card2);border:1.5px solid var(--line2);border-radius:12px;padding:10px 12px;font-size:.76rem;color:var(--t3);font-weight:600;}
+.nc.done{color:var(--gr);border-color:var(--gr-bd);background:var(--gr-bg);}
+.prog-wrap{}
+.prog-lbl{display:flex;justify-content:space-between;font-size:.72rem;color:var(--t3);margin-bottom:7px;}
+.prog-track{height:6px;background:var(--card3);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;transition:width .8s ease;}
+.pf-w{background:linear-gradient(90deg,var(--or),var(--or2));}
+.pf-o{background:linear-gradient(90deg,var(--pu),#A78BFA);}
+.btn-cancel{width:100%;padding:13px;margin-top:14px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--t3);font-size:.84rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .18s;}
+.btn-cancel:hover{border-color:var(--rd);color:var(--rd);background:var(--rd-bg);}
+.no-cancel{width:100%;padding:13px;margin-top:14px;border-radius:12px;background:var(--gr-bg);border:1.5px solid var(--gr-bd);color:var(--gr);font-size:.82rem;font-weight:700;text-align:center;}
+.noshow-bar{background:var(--rd-bg);border:1px solid var(--rd-bd);border-radius:14px;padding:13px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.ns-l{font-size:.83rem;font-weight:700;color:var(--rd);}
+.ns-dots{display:flex;gap:6px;}
+.ns-d{width:24px;height:24px;border-radius:50%;font-size:.63rem;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.ns-used{background:var(--rd);color:#fff;}.ns-empty{background:var(--line);color:var(--t3);}
+.empty{text-align:center;padding:72px 24px;color:var(--dt3);}
+.empty-ico{font-size:3.4rem;display:block;margin-bottom:16px;}
+.empty-desc{font-size:.92rem;line-height:1.7;color:var(--dt2);}
+
+/* 토스트 */
+.toast{position:absolute;top:100px;left:16px;right:16px;background:#222;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:13px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:500;transform:translateY(-8px) scale(.97);opacity:0;transition:all .26s cubic-bezier(.34,1.56,.64,1);pointer-events:none;}
+.toast.show{transform:translateY(0) scale(1);opacity:1;}
+.t-ico{font-size:1.1rem;flex-shrink:0;}
+.t-txt{font-size:.86rem;font-weight:600;color:#fff;}
+/* 패널티 카드 */
+.penalty-card{background:var(--card);border-radius:22px;padding:20px;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,.1);}
+.penalty-card::before{content:'';display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--rd),#F87171);margin-bottom:16px;}
+.pc-penalty-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.pc-penalty-title{font-size:1rem;font-weight:800;color:var(--t1);}
+.pc-penalty-sub{font-size:.75rem;color:var(--t3);margin-top:2px;}
+.penalty-dots{display:flex;gap:10px;}
+.penalty-dot{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;}
+.pd-used{background:var(--rd-bg);border:2px solid var(--rd-bd);}
+.pd-empty{background:var(--card2);border:2px solid var(--line2);}
+.pd-icon{font-size:1.1rem;line-height:1;}
+.pd-num{font-size:.58rem;font-weight:800;}
+.pd-used .pd-num{color:var(--rd);}
+.pd-empty .pd-num{color:var(--t3);}
+.penalty-info-row{display:flex;gap:8px;margin-bottom:12px;}
+.pi-chip{flex:1;background:var(--card2);border-radius:12px;padding:10px 12px;border:1px solid var(--line2);text-align:center;}
+.pi-chip-n{font-size:1.4rem;font-weight:900;color:var(--t1);line-height:1;margin-bottom:3px;}
+.pi-chip-l{font-size:.62rem;color:var(--t3);font-weight:600;}
+.pi-chip.warn .pi-chip-n{color:var(--rd);}
+.penalty-warn-box{background:var(--rd-bg);border:1px solid var(--rd-bd);border-radius:12px;padding:11px 14px;font-size:.78rem;color:var(--rd);font-weight:600;line-height:1.5;}
+.penalty-ok-box{background:var(--gr-bg);border:1px solid var(--gr-bd);border-radius:12px;padding:11px 14px;font-size:.78rem;color:var(--gr);font-weight:600;}
+
+/* 관리자 화면 */
+.admin-pg{padding:16px;}
+.admin-notice{background:var(--yw-bg);border:1px solid var(--yw-bd);border-radius:14px;padding:13px 16px;margin-bottom:16px;font-size:.78rem;color:var(--yw);font-weight:600;line-height:1.5;}
+.admin-section{margin-bottom:20px;}
+.admin-sec-title{font-size:.95rem;font-weight:800;color:var(--dt1);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.admin-card{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.12);}
+.admin-menu-row{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line2);gap:12px;}
+.admin-menu-row:last-child{border-bottom:none;}
+.admin-menu-bar{width:4px;height:38px;border-radius:2px;flex-shrink:0;}
+.admin-menu-info{flex:1;min-width:0;}
+.admin-menu-nm{font-size:.9rem;font-weight:700;color:var(--t1);margin-bottom:2px;}
+.admin-menu-stock{font-size:.7rem;color:var(--t3);}
+.admin-controls{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.admin-wait-ctrl{display:flex;align-items:center;gap:6px;}
+.admin-qb{width:30px;height:30px;border-radius:50%;background:var(--card2);border:1.5px solid var(--line);cursor:pointer;color:var(--t1);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;transition:all .18s;font-family:inherit;}
+.admin-qb:hover{background:var(--or);border-color:var(--or);color:#fff;}
+.admin-qn{font-size:1rem;font-weight:800;min-width:28px;text-align:center;color:var(--or);font-variant-numeric:tabular-nums;}
+.admin-sold-btn{font-size:.7rem;font-weight:700;padding:6px 11px;border-radius:20px;cursor:pointer;font-family:inherit;transition:all .18s;border:1.5px solid;}
+.admin-sold-btn.active{background:var(--rd-bg);color:var(--rd);border-color:var(--rd-bd);}
+.admin-sold-btn.inactive{background:var(--card2);color:var(--t3);border-color:var(--line2);}
+.admin-op-row{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;}
+.admin-op-label{font-size:.9rem;font-weight:700;color:var(--t1);}
+.admin-op-sub{font-size:.7rem;color:var(--t3);margin-top:2px;}
+.toggle-wrap{position:relative;width:50px;height:28px;cursor:pointer;}
+.toggle-track{width:100%;height:100%;border-radius:14px;transition:background .2s;}
+.toggle-track.on{background:var(--gr);}
+.toggle-track.off{background:var(--line2);}
+.toggle-thumb{position:absolute;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:left .2s;}
+.toggle-track.on .toggle-thumb{left:25px;}
+.toggle-track.off .toggle-thumb{left:3px;}
+.admin-order-row{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--line2);}
+.admin-order-row:last-child{border-bottom:none;}
+.admin-order-num{font-size:1.5rem;font-weight:900;color:var(--pu);min-width:52px;font-variant-numeric:tabular-nums;}
+.admin-order-items{flex:1;margin:0 12px;}
+.admin-order-item{font-size:.8rem;font-weight:600;color:var(--t1);margin-bottom:2px;}
+.admin-order-time{font-size:.68rem;color:var(--t3);}
+.admin-order-btn{font-size:.75rem;font-weight:700;padding:8px 14px;border-radius:20px;cursor:pointer;font-family:inherit;transition:all .18s;border:none;}
+.admin-order-btn.prep{background:var(--pu-bg);color:var(--pu);}
+.admin-order-btn.done{background:var(--gr-bg);color:var(--gr);}
+
+.page{display:none;}.page.on{display:block;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- 스플래시 -->
+<div id="splash">
+  <div class="sp-icon">🍽️</div>
+  <div class="sp-name"><b>냠</b>냠</div>
+  <div class="sp-tag">CAMPUS FOOD</div>
+  <div class="sp-bar"><div class="sp-fill"></div></div>
+</div>
+
+<!-- 헤더 -->
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="logo"><div class="logo-mark">🍽️</div><div class="logo-text"><b>냠</b>냠</div></div>
+    <div class="hdr-r">
+      <div class="live-chip"><div class="live-dot"></div>LIVE</div>
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab on" onclick="filterPlace('all',this)"><div class="tab-dot" style="background:var(--or)"></div>전체</button>
+    <button class="tab" onclick="filterPlace('beopak',this)"><div class="tab-dot" style="background:#3B82F6"></div>법학관 식당</button>
+    <button class="tab" onclick="filterPlace('bukak',this)"><div class="tab-dot" style="background:var(--pu)"></div>북악관 카페</button>
+    <button class="tab" onclick="filterPlace('bonbu',this)"><div class="tab-dot" style="background:var(--gr)"></div>본부관 카페</button>
+  </div>
+</div>
+
+<div class="scroll" id="mainScroll">
+  <!-- GPS 경고 -->
+  <div class="gps-warn" id="gpsWarn">
+    <span style="font-size:1.1rem;flex-shrink:0">📍</span>
+    <div class="gw-txt">2명 남았어요! 식당 근처에 없으면 자동 취소돼요.</div>
+  </div>
+
+  <!-- 홈 -->
+  <div class="page on" id="page-home">
+
+    <div id="sec-beopak">
+      <div class="sec-hd"><h2>🍚 법학관 식당</h2><span id="beopakUpd">방금 전</span></div>
+      <div class="canteen">
+        <div class="cc-head">
+          <div class="cc-top">
+            <div>
+              <div class="cc-name">법학관 학생식당</div>
+              <div class="cc-loc">법학관 지하 1층<br>월~금 11:00 – 14:00</div>
+            </div>
+            <div class="chip chip-open">운영 중</div>
+          </div>
+          <div class="cong-row">
+            <div class="cong-row-left">
+              <span class="cong-lbl">혼잡도</span>
+              <span class="cong-v" id="congTxt">—</span>
+            </div>
+            <button class="alarm-icon-btn" id="alarmIconBtn" onclick="toggleAlarmPanel()">
+              🔔
+              <span class="alarm-icon-label" id="alarmIconLabel">알람 설정</span>
+            </button>
+          </div>
+          <div class="cong-track" style="margin-bottom:8px"><div class="cong-bar" id="congBar" style="width:0%"></div></div>
+          <div class="alarm-panel" id="alarmPanel" style="display:none;">
+            <span class="alarm-panel-lbl">알람 설정</span>
+            <div class="alarm-chips">
+              <button class="achip" id="ac-여유" onclick="setAlarm('여유')">여유</button>
+              <button class="achip" id="ac-보통" onclick="setAlarm('보통')">보통</button>
+              <button class="achip on" id="ac-끄기" onclick="setAlarm('끄기')">끄기</button>
+            </div>
+          </div>
+        </div>
+        <div class="menu-list" id="menuRows"></div>
+      </div>
+    </div>
+
+    <div id="sec-bukak">
+      <div class="sec-hd"><h2>☕ 북악관 카페</h2></div>
+      <div class="cafe-card">
+        <div class="cafe-top">
+          <div class="cafe-id"><div class="cafe-ico" style="background:var(--pu-bg)">☕</div><div><div class="cafe-nm">북악관 카페</div><div class="cafe-lc">북악관 1층 · 08:30–18:00</div></div></div>
+          <div class="chip chip-open">운영 중</div>
+        </div>
+        <div class="divider"></div>
+        <div class="cafe-grid" id="bukakGrid"></div>
+        <div class="cafe-foot"><button class="btn-c" style="background:var(--pu);box-shadow:0 4px 16px rgba(109,40,217,.3)" onclick="openCafeModal('bukak')">모바일 주문하기</button></div>
+      </div>
+    </div>
+
+    <div id="sec-bonbu">
+      <div class="sec-hd"><h2>☕ 본부관 카페</h2></div>
+      <div class="cafe-card">
+        <div class="cafe-top">
+          <div class="cafe-id"><div class="cafe-ico" style="background:var(--gr-bg)">☕</div><div><div class="cafe-nm">본부관 카페</div><div class="cafe-lc">본부관 1층 · 09:00–17:00</div></div></div>
+          <div class="chip chip-busy">약간 바쁨</div>
+        </div>
+        <div class="divider"></div>
+        <div class="cafe-grid" id="bonbuGrid"></div>
+        <div class="cafe-foot"><button class="btn-c" style="background:var(--gr);box-shadow:0 4px 16px rgba(21,128,61,.3)" onclick="openCafeModal('bonbu')">모바일 주문하기</button></div>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- 내 현황 -->
+  <div class="page" id="page-my"><div class="my-pg" id="myContent"></div></div>
+
+  <!-- 관리자 -->
+  <div class="page" id="page-admin"><div class="my-pg" id="adminContent"></div></div>
+</div>
+
+<nav class="bnav">
+  <button class="nv on" id="nav-home" onclick="goHome()"><span class="nv-i">🏠</span>홈</button>
+  <button class="nv" id="nav-my" onclick="goMy()"><span class="nv-i">🎫</span>내 현황</button>
+  <button class="nv" id="nav-admin" onclick="goAdmin()"><span class="nv-i">⚙️</span>관리자</button>
+</nav>
+
+<div class="overlay" id="waitOv" onclick="closeOv('waitOv',event)"><div class="sheet"><div class="sh-handle"></div><div id="waitContent"></div></div></div>
+<div class="overlay" id="cafeOv" onclick="closeOv('cafeOv',event)"><div class="sheet"><div class="sh-handle"></div><div id="cafeContent"></div></div></div>
+<div class="overlay" id="doneOv" onclick="closeOv('doneOv',event)"><div class="sheet"><div class="sh-handle"></div><div id="doneContent"></div></div></div>
+<div class="toast" id="toast"><span class="t-ico" id="tIco"></span><span class="t-txt" id="tTxt"></span></div>
+
+<script>
+// ── 데이터 ──
+const MENUS = [
+  {id:1, name:'된장찌개 정식', desc:'된장찌개·제육볶음·밥·반찬3', price:5000, color:'#3B82F6', remain:31, total:80, mWait:8},
+  {id:2, name:'김치찌개 정식', desc:'김치찌개·계란말이·밥·반찬3', price:5000, color:'#EF4444', remain:4,  total:80, mWait:3},
+  {id:3, name:'비빔밥',        desc:'야채비빔밥·된장국·반찬2',    price:4500, color:'#22C55E', remain:0,  total:60, mWait:0},
+  {id:4, name:'돈까스 정식',   desc:'수제돈까스·밥·국·반찬2',    price:6000, color:'#F59E0B', remain:18, total:50, mWait:5},
+];
+const CAFES = [
+  {id:1, em:'☕', name:'아메리카노',    price:2500, opts:{온도:['ICE','HOT'], 사이즈:['S','M','L']}},
+  {id:2, em:'🥛', name:'카페라떼',     price:3000, opts:{온도:['ICE','HOT'], 사이즈:['S','M','L']}},
+  {id:3, em:'🍫', name:'초코라떼',     price:3500, opts:{온도:['ICE','HOT']}},
+  {id:4, em:'🍓', name:'딸기라떼',     price:4000, opts:{온도:['ICE']}},
+  {id:5, em:'🥐', name:'크루아상',     price:3200, opts:{}},
+  {id:6, em:'🥪', name:'BLT 샌드위치', price:4500, opts:{온도:['따뜻하게','차갑게']}},
+];
+
+// ── 상태 ──
+let myWait = null;   // {menuId, num, ahead, total, m1, m2, at, n5, n2}
+let myOrder = null;  // {venue, vc, items, total, at, orderNum, status}
+let selFirst = null; // 웨이팅 시트에서 선택한 1순위 메뉴 id
+let selSecond = null;
+let cart = {}, cartOpts = {}, curCafe = null, alarmT = null;
+let noShow = 0;
+
+// ── 초기화 ──
+setTimeout(() => {
+  document.getElementById('splash').classList.add('hide');
+  setTimeout(() => document.getElementById('splash').remove(), 500);
+  boot();
+}, 2100);
+
+function boot() {
+  renderMenus();
+  renderCafeGrids();
+  renderMyPage();
+  startCd();
+  startAuto();
+}
+
+function nowStr() {
+  const d = new Date();
+  return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+// ── 헬퍼 ──
+function mwColor(n) {
+  if (n === 0) return 'var(--gr)';
+  if (n <= 5)  return 'var(--yw)';
+  return 'var(--or)';
+}
+
+// ── 학식 메뉴 렌더 ──
+function renderMenus() {
+  const totalWait = MENUS.reduce((s, m) => s + (m.remain > 0 ? m.mWait : 0), 0);
+  document.getElementById('beopakUpd').textContent = '방금 전';
+  updateCong(totalWait);
+
+  document.getElementById('menuRows').innerHTML = MENUS.map(m => {
+    const sold = m.remain === 0;
+    const isMyMenu = myWait && myWait.menuId === m.id;
+    const waitMin = sold ? 0 : Math.max(1, Math.round(m.mWait * 1.4));
+    const wColor  = sold ? 'var(--rd)' : mwColor(m.mWait);
+    const statBg  = sold ? 'background:var(--rd-bg);border-color:var(--rd-bd)' : '';
+
+    let btnClass    = 'mi-btn';
+    let btnTxt      = '웨이팅';
+    let btnDisabled = false;
+    let btnOnclick  = `openMenuWait(${m.id})`;
+
+    if (sold) {
+      btnClass += ' sold'; btnTxt = '품절'; btnDisabled = true;
+    } else if (isMyMenu) {
+      btnClass += ' waiting'; btnTxt = '대기 중'; btnDisabled = true;
+    } else if (myWait) {
+      btnDisabled = true;
+    }
+
+    return `
+<div class="menu-item">
+  <div class="mi-top-row">
+    <div class="mi-accent" style="background:${m.color}"></div>
+    <div class="mi-body">
+      <div class="mi-name">${m.name}</div>
+      <div class="mi-desc">${m.desc}</div>
+      <div class="mi-price">${m.price.toLocaleString()}원</div>
+    </div>
+    <div class="mi-stats">
+      <div class="mi-stat" style="${statBg}">
+        <div class="mi-stat-n" style="color:${wColor}">${sold ? '—' : m.mWait}</div>
+        <div class="mi-stat-l" style="${sold?'color:var(--rd)':''}">${sold ? '품절' : '명 대기'}</div>
+      </div>
+      <div class="mi-stat" style="${statBg}">
+        <div class="mi-stat-n" style="color:${sold?'var(--rd)':'var(--yw)'}">${sold ? '—' : waitMin}</div>
+        <div class="mi-stat-l" style="${sold?'color:var(--rd)':''}">${sold ? '품절' : '분 예상'}</div>
+      </div>
+    </div>
+  </div>
+  <button class="${btnClass}" ${btnDisabled ? 'disabled' : ''} onclick="${btnOnclick}">${btnTxt}</button>
+</div>`;
+  }).join('');
+}
+
+function updateCong(total) {
+  const pct = Math.min(100, Math.round((total || 0) / 25 * 100));
+  const lbl = pct < 35 ? '여유' : pct < 65 ? '보통' : '혼잡';
+  const col = pct < 35 ? 'var(--gr)' : pct < 65 ? 'var(--yw)' : 'var(--or)';
+  document.getElementById('congTxt').textContent = lbl;
+  document.getElementById('congTxt').style.color = col;
+  document.getElementById('congBar').style.width = pct + '%';
+  document.getElementById('congBar').style.background = col;
+  if (alarmT === lbl) { toast('🔔', `지금 ${lbl} 상태예요!`); alarmT = null; setAlarm('끄기'); }
+}
+
+function toggleAlarmPanel() {
+  const panel = document.getElementById('alarmPanel');
+  const isOpen = panel.style.display !== 'none';
+  panel.style.display = isOpen ? 'none' : 'flex';
+}
+
+function setAlarm(v) {
+  alarmT = v === '끄기' ? null : v;
+  ['여유','보통','끄기'].forEach(x => document.getElementById('ac-'+x)?.classList.toggle('on', x === v));
+  const btn = document.getElementById('alarmIconBtn');
+  const lbl = document.getElementById('alarmIconLabel');
+  if (btn && lbl) {
+    btn.classList.toggle('active', v !== '끄기');
+    lbl.textContent = v === '끄기' ? '알람 설정' : `${v} 알람 켜짐`;
+  }
+  document.getElementById('alarmPanel').style.display = 'none';
+  toast(v === '끄기' ? '🔕' : '🔔', v === '끄기' ? '알람을 껐어요' : `${v} 되면 알림 드릴게요`);
+}
+
+// ── 메뉴별 웨이팅 열기 ──
+function openMenuWait(menuId) {
+  if (myWait) { toast('⚠️', '이미 웨이팅 중이에요'); return; }
+  const m = MENUS.find(x => x.id === menuId);
+  if (!m || m.remain === 0) { toast('⚠️', '품절된 메뉴예요'); return; }
+  selFirst  = menuId;
+  selSecond = null;
+  renderWaitSheet();
+  openOv('waitOv');
+}
+
+function renderWaitSheet() {
+  const m1 = MENUS.find(m => m.id === selFirst);
+  const avail = MENUS.filter(m => m.remain > 0);
+
+  const isChanging = myWait && myWait._changing;
+  const isAdding   = myWait && myWait._addingSecond;
+  const sheetTitle = isChanging ? '1순위 변경' : isAdding ? '2순위 추가' : '웨이팅 등록';
+  const sheetSub   = isChanging ? '변경할 메뉴를 선택해주세요'
+                   : isAdding   ? '2순위로 추가할 메뉴를 선택해주세요'
+                   : m1 ? `${m1.name} · 현재 ${m1.mWait}명 대기 중` : '메뉴를 선택해주세요';
+  const btnLabel   = isChanging ? '1순위 변경하기' : isAdding ? '2순위 추가하기' : '웨이팅 등록하기';
+
+  document.getElementById('waitContent').innerHTML = `
+<div class="sh-hdr">
+  <div class="sh-title">${sheetTitle}</div>
+  <div class="sh-sub">${sheetSub}</div>
+</div>
+<div class="sh-body">
+  ${!isChanging && !isAdding ? `
+  <div class="sh-sec">📍 내 위치 확인</div>
+  <div class="gps-row">
+    <div class="gd gd-chk" id="gpsD"></div>
+    <div id="gpsTxt" style="color:var(--yw)" class="gps-txt">위치 확인 중...</div>
+  </div>` : ''}
+
+  <div class="sh-sec">${isAdding ? '2순위 메뉴 선택' : '1순위 메뉴'}</div>
+  ${isAdding ? '' : avail.map(m => {
+    const sel = selFirst === m.id;
+    return `
+<div class="msc${sel ? ' s1' : ''}" onclick="pickFirst(${m.id})">
+  <div class="msc-rank ${sel ? 'r1' : 'r0'}">${sel ? '1' : '·'}</div>
+  <div style="flex:1">
+    <div class="msc-nm">${m.name}</div>
+    <div class="msc-mt">${m.price.toLocaleString()}원 &nbsp;·&nbsp;
+      <span style="color:${mwColor(m.mWait)};font-weight:700">${m.mWait}명 대기</span>
+      ${m.remain <= 5 ? ` &nbsp;·&nbsp; 잔여 ${m.remain}명분` : ''}
+    </div>
+  </div>
+  ${sel ? '<span style="color:var(--or);font-size:1.2rem">✓</span>' : ''}
+</div>`;
+  }).join('')}
+
+  <div class="sh-sec" style="margin-top:18px">2순위 메뉴 <span style="color:var(--t3);font-size:.6rem">${isAdding ? '선택' : '선택 · 1순위 품절 시 자동 전환'}</span></div>
+  ${avail.filter(m => m.id !== selFirst).map(m => {
+    const sel = selSecond === m.id;
+    return `
+<div class="msc${sel ? ' s2' : ''}" onclick="pickSecond(${m.id})">
+  <div class="msc-rank ${sel ? 'r2' : 'r0'}">${sel ? '2' : '·'}</div>
+  <div style="flex:1">
+    <div class="msc-nm">${m.name}</div>
+    <div class="msc-mt">${m.price.toLocaleString()}원 &nbsp;·&nbsp;
+      <span style="color:${mwColor(m.mWait)};font-weight:700">${m.mWait}명 대기</span>
+    </div>
+  </div>
+  ${sel ? '<span style="color:var(--yw);font-size:1.2rem">✓</span>' : ''}
+</div>`;
+  }).join('')}
+</div>
+
+<div class="penalty" style="margin:0 22px 14px">
+  <div class="pen-t">⚠️ 노쇼 패널티 안내</div>
+  <div class="pen-b">2명 전 GPS 미확인 시 자동 취소 · 3회 누적 시 당일 이용 제한 · 현재 ${noShow}/3회</div>
+</div>
+<div class="sh-cta">
+  <button class="cta" id="regBtn" ${isChanging || isAdding ? '' : 'disabled'} onclick="regWait()">${isChanging || isAdding ? btnLabel : '위치 확인 중...'}</button>
+  <div class="cta-hint">${isChanging || isAdding ? '변경 후 기존 대기 순서는 유지돼요' : '5명 전 알림 · 2명 전 GPS 재확인'}</div>
+</div>`;
+
+  // 신규 등록일 때만 GPS 확인
+  if (!isChanging && !isAdding) {
+    setTimeout(() => {
+      const d = document.getElementById('gpsD');
+      const t = document.getElementById('gpsTxt');
+      const b = document.getElementById('regBtn');
+      if (!d) return;
+      d.className = 'gd gd-ok';
+      t.textContent = '법학관 식당 근처 확인됨 ✓';
+      t.style.color = 'var(--gr)';
+      if (b) { b.disabled = false; b.textContent = '웨이팅 등록하기'; }
+    }, 1300);
+  }
+}
+
+function pickFirst(id) {
+  selFirst = id;
+  if (selSecond === id) selSecond = null;
+  renderWaitSheet();
+}
+function pickSecond(id) {
+  selSecond = selSecond === id ? null : id;
+  if (selSecond === selFirst) selSecond = null;
+  renderWaitSheet();
+}
+
+function regWait() {
+  if (!selFirst) { toast('⚠️', '1순위 메뉴를 선택해주세요'); return; }
+  const m1 = MENUS.find(m => m.id === selFirst);
+  const m2 = selSecond ? MENUS.find(m => m.id === selSecond) : null;
+
+  // 1순위 변경 모드
+  if (myWait && myWait._changing) {
+    const newNum   = m1.mWait + 1;   // 새 메뉴 대기열 맨 뒤
+    const newAhead = m1.mWait;
+    myWait.m1     = m1;
+    myWait.menuId = m1.id;
+    myWait.num    = newNum;
+    myWait.ahead  = newAhead;
+    myWait.total  = Math.max(newAhead, 1);
+    myWait.n5     = false;   // 알림 상태 리셋
+    myWait.n2     = false;
+    myWait.switched = false;
+    if (m2) myWait.m2 = m2;
+    delete myWait._changing;
+    closeOv('waitOv');
+    renderMenus(); renderMyPage();
+    toast('✅', `${m1.name}으로 변경됐어요 · ${newAhead}명 뒤 (${newNum}번)`);
+    return;
+  }
+
+  // 2순위 추가 모드
+  if (myWait && myWait._addingSecond) {
+    myWait.m2 = m2;
+    delete myWait._addingSecond;
+    closeOv('waitOv');
+    renderMyPage();
+    toast('✅', m2 ? '2순위 ' + m2.name + ' 추가됐어요' : '2순위 없이 유지해요');
+    return;
+  }
+
+  // 신규 등록
+  const num = m1.mWait + 1;
+  myWait = { menuId: m1.id, num, ahead: m1.mWait, total: Math.max(m1.mWait, 1), m1, m2, at: nowStr(), n5: false, n2: false };
+
+  document.getElementById('doneContent').innerHTML = `
+<span class="done-em">🎉</span>
+<div class="done-h">웨이팅 등록 완료!</div>
+<div class="done-sub">${m1.name} · 법학관 식당<br>5명 전에 먼저 알림 드릴게요!</div>
+<div class="done-wrap">
+  <div class="ticket">
+    <div class="t-row"><span class="t-l">메뉴</span><span class="t-v">${m1.name}</span></div>
+    <div class="t-row"><span class="t-l">등록 시간</span><span class="t-v">${myWait.at}</span></div>
+    <span class="t-num">${num}</span>
+    <div class="t-row" style="justify-content:center;margin-bottom:10px">
+      <span style="font-size:.78rem;color:var(--t3)">이 메뉴 ${m1.mWait}명 대기 중</span>
+    </div>
+    <hr class="t-div">
+    <div class="t-item"><div class="t-iname">1순위 · ${m1.name}</div><div class="t-iopt">${m1.price.toLocaleString()}원</div></div>
+    ${m2
+      ? `<div class="t-item"><div class="t-iname">2순위 · ${m2.name}</div><div class="t-iopt">1순위 품절 시 자동 전환</div></div>`
+      : `<div style="text-align:center;font-size:.72rem;color:var(--t3);margin-top:8px">2순위 없음 · 품절 시 자동 취소</div>`}
+  </div>
+  <button class="cta" onclick="closeOv('doneOv');closeOv('waitOv');renderMenus();renderMyPage();goMy()">내 웨이팅 확인하기</button>
+  <div class="cta-hint" style="margin-top:10px">5명 전 · 2명 전 두 번 알림 드려요 🔔</div>
+</div>`;
+
+  closeOv('waitOv');
+  openOv('doneOv');
+  renderMenus();
+ 
+  renderMyPage();
+}
+
+// ── 카페 ──
+function renderCafeGrids() {
+  ['bukakGrid','bonbuGrid'].forEach(id => {
+    document.getElementById(id).innerHTML = CAFES.map(m => `
+<div class="cg" onclick="quickAdd(${m.id})">
+  <span class="cg-em">${m.em}</span>
+  <div class="cg-nm">${m.name}</div>
+  <div class="cg-pr">${m.price.toLocaleString()}원</div>
+</div>`).join('');
+  });
+}
+
+function quickAdd(id) {
+  if (!cart[id]) cart[id] = 1; else cart[id]++;
+  const m = CAFES.find(x => x.id === id);
+  if (!cartOpts[id]) {
+    cartOpts[id] = {};
+    if (m.opts.온도)  cartOpts[id].온도  = m.opts.온도[0];
+    if (m.opts.사이즈) cartOpts[id].사이즈 = m.opts.사이즈[1] || m.opts.사이즈[0];
+  }
+  toast('🛒', `${m.name} 담았어요`);
+}
+
+function openCafeModal(venue) {
+  if (myOrder) { toast('⚠️', '이미 주문 중인 메뉴가 있어요'); return; }
+  curCafe = venue; cart = {}; cartOpts = {};
+  renderCafeSheet();
+  openOv('cafeOv');
+}
+
+function chQty(id, d) { cart[id] = (cart[id]||0) + d; if (cart[id] <= 0) delete cart[id]; renderCafeSheet(); }
+function cycleOpt(id, type, vals) {
+  if (!cartOpts[id]) cartOpts[id] = {};
+  const i = vals.indexOf(cartOpts[id][type]);
+  cartOpts[id][type] = vals[(i+1) % vals.length];
+  renderCafeSheet();
+}
+
+function renderCafeSheet() {
+  const vn = curCafe === 'bukak' ? '북악관 카페' : '본부관 카페';
+  const vc = curCafe === 'bukak' ? 'var(--pu)' : 'var(--gr)';
+  const vcHex = curCafe === 'bukak' ? '#6D28D9' : '#15803D';
+  const total = Object.entries(cart).reduce((s,[id,q]) => s + (CAFES.find(m=>m.id==id)?.price||0)*q, 0);
+  const hasCart = Object.keys(cart).length > 0;
+
+  document.getElementById('cafeContent').innerHTML = `
+<div class="sh-hdr">
+  <div class="sh-title" style="color:${vc}">${vn}</div>
+  <div class="sh-sub">담고 주문 → 대기번호 발급 → 준비 완료 알림</div>
+</div>
+<div class="sh-body">
+  ${CAFES.map(m => {
+    const q = cart[m.id] || 0;
+    const opts = cartOpts[m.id] || {};
+    const optHtml = Object.entries(m.opts).map(([type, vals]) =>
+      `<button class="opt-b${vals.includes(opts[type]) ? ' on' : ''}" onclick="cycleOpt(${m.id},'${type}',[${vals.map(v=>`'${v}'`)}])">${opts[type]||vals[0]}</button>`
+    ).join('');
+    return `
+<div class="co-item">
+  <div class="co-l">
+    <div class="co-em">${m.em}</div>
+    <div>
+      <div class="co-nm">${m.name}</div>
+      <div class="co-pr">${m.price.toLocaleString()}원</div>
+      ${optHtml ? `<div class="opts">${optHtml}</div>` : ''}
+    </div>
+  </div>
+  <div class="qty-ctrl">
+    <button class="qb" onclick="chQty(${m.id},-1)">−</button>
+    <div class="qn">${q}</div>
+    <button class="qb" onclick="chQty(${m.id},1)">+</button>
+  </div>
+</div>`;
+  }).join('')}
+</div>
+${hasCart ? `
+<div class="order-sum">
+  ${Object.entries(cart).map(([id,q]) => {
+    const m = CAFES.find(x => x.id==id);
+    return `<div class="os-row"><span>${m.name} × ${q}</span><span>${(m.price*q).toLocaleString()}원</span></div>`;
+  }).join('')}
+  <div class="os-div"></div>
+  <div class="os-row"><span>합계</span><span>${total.toLocaleString()}원</span></div>
+</div>` : ''}
+<div class="sh-cta">
+  <button class="cta" ${hasCart ? '' : 'disabled'} style="${hasCart ? 'background:'+vcHex : ''}" onclick="placeOrder()">
+    ${hasCart ? `주문하기 · ${total.toLocaleString()}원` : '메뉴를 담아주세요'}
+  </button>
+</div>`;
+}
+
+function placeOrder() {
+  if (!Object.keys(cart).length) return;
+  const vn = curCafe === 'bukak' ? '북악관 카페' : '본부관 카페';
+  const vcHex = curCafe === 'bukak' ? '#6D28D9' : '#15803D';
+  const items = Object.entries(cart).map(([id]) => CAFES.find(m => m.id==id));
+  const total = Object.entries(cart).reduce((s,[id,q]) => s + (CAFES.find(m=>m.id==id)?.price||0)*q, 0);
+  const orderNum = 500 + Math.floor(Math.random()*50) + 1;
+  myOrder = { venue: vn, vcHex, items, total, at: nowStr(), orderNum, status: 'preparing', ready: false };
+
+  document.getElementById('doneContent').innerHTML = `
+<span class="done-em">✅</span>
+<div class="done-h">주문 완료!</div>
+<div class="done-sub">${vn}에 주문됐어요.<br>준비되면 알림 드릴게요!</div>
+<div class="done-wrap">
+  <div class="ticket">
+    <div class="t-row"><span class="t-l">매장</span><span class="t-v">${vn}</span></div>
+    <div class="t-row"><span class="t-l">주문 시간</span><span class="t-v">${myOrder.at}</span></div>
+    <div class="t-row"><span class="t-l">대기번호</span><span class="t-v" style="font-size:1.8rem;font-weight:900;color:${vcHex};letter-spacing:2px">${orderNum}번</span></div>
+    <hr class="t-div">
+    ${Object.entries(cart).map(([id,q]) => {
+      const m = CAFES.find(x => x.id==id);
+      const o = cartOpts[id] || {};
+      return `<div class="t-item"><div class="t-iname">${m.em} ${m.name} × ${q}</div><div class="t-iopt">${Object.values(o).join(' · ') || '기본'}</div></div>`;
+    }).join('')}
+    <hr class="t-div">
+    <div class="t-row"><span class="t-l">합계</span><span class="t-v" style="color:var(--or)">${total.toLocaleString()}원</span></div>
+  </div>
+  <button class="cta" style="background:${vcHex}" onclick="closeOv('doneOv');closeOv('cafeOv');renderMyPage();goMy()">주문 현황 확인하기</button>
+</div>`;
+
+  closeOv('cafeOv');
+  openOv('doneOv');
+ 
+  renderMyPage();
+}
+
+// ── 내 현황 ──
+function renderMyPage() {
+  const el = document.getElementById('myContent');
+  const remaining = 3 - noShow;
+
+  // 패널티 카드
+  const penaltyHTML = `<div class="penalty-card">
+  <div class="pc-penalty-head">
+    <div>
+      <div class="pc-penalty-title">노쇼 패널티 현황</div>
+      <div class="pc-penalty-sub">3회 누적 시 당일 웨이팅 이용 제한</div>
+    </div>
+    <div class="penalty-dots">
+      ${[1,2,3].map(i=>`<div class="penalty-dot ${i<=noShow?'pd-used':'pd-empty'}"><span class="pd-icon">${i<=noShow?'✕':'○'}</span><span class="pd-num">${i}회</span></div>`).join('')}
+    </div>
+  </div>
+  <div class="penalty-info-row">
+    <div class="pi-chip ${noShow>0?'warn':''}"><div class="pi-chip-n">${noShow}</div><div class="pi-chip-l">누적 횟수</div></div>
+    <div class="pi-chip"><div class="pi-chip-n">${remaining}</div><div class="pi-chip-l">남은 횟수</div></div>
+    <div class="pi-chip"><div class="pi-chip-n" style="font-size:.85rem">${noShow>=3?'제한중':'정상'}</div><div class="pi-chip-l">현재 상태</div></div>
+  </div>
+  ${noShow>=3
+    ? '<div class="penalty-warn-box">🚫 오늘 웨이팅 이용이 제한됐어요. 내일부터 다시 사용할 수 있어요.</div>'
+    : noShow>0
+    ? `<div class="penalty-warn-box">⚠️ 노쇼 ${noShow}회 누적됐어요. ${remaining}회 더 발생하면 당일 이용이 제한돼요.</div>`
+    : '<div class="penalty-ok-box">✅ 노쇼 기록이 없어요. 이용에 제한이 없어요.</div>'}
+</div>`;
+
+  if (!myWait && !myOrder) {
+    el.innerHTML = penaltyHTML + `<div class="empty"><span class="empty-ico">🍽️</span><div class="empty-desc">진행 중인 웨이팅이나 주문이 없어요<br><span style="font-size:.82rem;color:var(--dt3)">홈에서 등록해보세요</span></div></div>`;
+    return;
+  }
+
+  let html = penaltyHTML;
+
+  if (myWait) {
+    const ahead = myWait.ahead ?? 0;
+    const pct = Math.max(4, Math.min(93, ((myWait.total - ahead) / Math.max(myWait.total,1) * 100)|0));
+    const m2row = myWait.m2
+      ? `<div class="minfo-row"><span class="mtag mt2">2순위</span><span class="minfo-nm">${myWait.m2.name}</span><span class="minfo-pr">${myWait.m2.price.toLocaleString()}원</span></div>`
+      : `<div class="minfo-row"><span style="font-size:.74rem;color:var(--t3)">2순위 없음</span></div>`;
+    const btn2 = myWait.m2
+      ? `<button type="button" class="rank-btn rank-btn-del" onclick="cancelRank(2)">2순위 취소</button>`
+      : `<button type="button" class="rank-btn rank-btn-add" onclick="addSecond()">2순위 추가</button>`;
+
+    html += `<div class="prog-card pc-wait">
+  <div class="pc-eye">학식 웨이팅 · ${myWait.m1.name}</div>
+  <div class="pc-title">내 앞에 ${ahead}명 남았어요</div>
+  <div class="pc-main">
+    <div><div class="pc-big">${myWait.num}</div><div class="pc-unit">번째</div></div>
+    <div class="pc-side"><div class="pc-side-lbl">예상 대기</div><div class="pc-side-val">${Math.max(1,ahead)|0}분</div></div>
+  </div>
+  <div class="minfo">
+    <div class="minfo-row"><span class="mtag mt1">1순위</span><span class="minfo-nm">${myWait.m1.name}</span><span class="minfo-pr">${myWait.m1.price.toLocaleString()}원</span></div>
+    ${m2row}
+  </div>
+  <div class="rank-btn-row">
+    <button type="button" class="rank-btn rank-btn-change" onclick="cancelRank(1)">1순위 변경</button>
+    ${btn2}
+  </div>
+  <div class="notif-row">
+    <div class="nc${myWait.n5?' done':''}"><span>${myWait.n5?'✅':'⏳'}</span>5명 전 알림</div>
+    <div class="nc${myWait.n2?' done':''}"><span>${myWait.n2?'✅':'⏳'}</span>2명 전 GPS</div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-lbl"><span>대기 진행</span><span>${pct}%</span></div>
+    <div class="prog-track"><div class="prog-fill pf-w" style="width:${pct}%"></div></div>
+  </div>
+  <button type="button" class="btn-cancel" onclick="cancelWait()">웨이팅 취소</button>
+</div>`;
+  }
+
+  if (myOrder) {
+    const isReady = myOrder.status === 'ready';
+    const s = isReady
+      ? {txt:'준비 완료!', sub:'지금 픽업하러 오세요 ☕', cls:'sb-ready', pct:100}
+      : {txt:'준비 중', sub:'카페에서 음료를 만들고 있어요', cls:'sb-prep', pct:30};
+    const cancelBtn = isReady
+      ? `<div class="no-cancel">준비 완료 후에는 취소할 수 없어요</div>`
+      : `<button type="button" class="btn-cancel" onclick="cancelOrder()">주문 취소 (제작 전 가능)</button>`;
+
+    html += `<div class="prog-card pc-order">
+  <div class="pc-eye">카페 주문 · ${myOrder.venue}</div>
+  <div class="pc-title">${s.txt}</div>
+  <div class="pc-main">
+    <div><div class="pc-big" style="color:${isReady?'var(--gr)':'var(--pu)'};letter-spacing:3px">${myOrder.orderNum}</div><div class="pc-unit">대기번호</div></div>
+    <div class="pc-side"><div class="pc-side-lbl">주문 시간</div><div class="pc-side-val">${myOrder.at}</div></div>
+  </div>
+  <div class="status-box ${s.cls}">${s.sub}</div>
+  <div class="minfo">
+    ${myOrder.items.map(m=>`<div class="minfo-row"><span class="mtag mto">주문</span><span class="minfo-nm">${m.em} ${m.name}</span></div>`).join('')}
+    <div style="border-top:1px solid var(--line2);margin-top:8px;padding-top:8px;display:flex;justify-content:space-between"><span style="font-size:.74rem;color:var(--t3)">합계</span><span style="font-size:.9rem;font-weight:800;color:var(--or)">${myOrder.total.toLocaleString()}원</span></div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-lbl"><span>준비 진행</span><span id="cProgTxt">${s.pct}%</span></div>
+    <div class="prog-track"><div class="prog-fill pf-o" id="cProg" style="width:${s.pct}%"></div></div>
+  </div>
+  ${cancelBtn}
+</div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+// ── 배너 ──
+
+// ── 자동 업데이트 ──
+function startCd() {
+  setInterval(() => {
+    if (!myOrder || myOrder.ready) return;
+    if (!myOrder._t) myOrder._t = Date.now();
+    const el = (Date.now() - myOrder._t) / 1000;
+    const tot = myOrder._tot || (myOrder._tot = 180 + Math.floor(Math.random()*60));
+    const pct = Math.min(93, Math.round(el / tot * 93));
+    const cp = document.getElementById('cProg');
+    const ct = document.getElementById('cProgTxt');
+    if (cp) cp.style.width = pct + '%';
+    if (ct) ct.textContent = pct + '%';
+    if (el >= tot) {
+      myOrder.ready = true; myOrder.status = 'ready';
+      toast('☕', `${myOrder.orderNum}번 준비 완료! 픽업하러 오세요 🎉`);
+      renderMyPage();
+    }
+  }, 1000);
+}
+
+function startAuto() {
+  setInterval(() => {
+    // 잔여 수량만 가끔 줄어듦 (재료 소모 시뮬레이션)
+    MENUS.forEach(m => {
+      if (m.remain > 0 && Math.random() > 0.88) m.remain = Math.max(0, m.remain - 1);
+    });
+    renderMenus();
+
+    if (myWait) {
+      const m = MENUS.find(x => x.id === myWait.menuId);
+      // 웨이팅이 앞으로 당겨질 때 해당 메뉴 대기 수도 자동 감소
+      if (myWait.ahead > 0) {
+        myWait.ahead = Math.max(0, myWait.ahead - 1);
+        if (m) m.mWait = Math.max(0, m.mWait - 1);
+      }
+      renderMyPage();
+
+      if (myWait.ahead <= 5 && !myWait.n5) {
+        myWait.n5 = true;
+        toast('🔔', '5명 남았어요! 슬슬 이동하세요');
+        renderMyPage();
+      }
+      if (myWait.ahead <= 2 && !myWait.n2) {
+        myWait.n2 = true;
+        document.getElementById('gpsWarn').classList.add('show');
+        toast('📍', '2명 남았어요! 위치 확인 중...');
+        setTimeout(() => {
+          document.getElementById('gpsWarn').classList.remove('show');
+          if (Math.random() > 0.25) {
+            toast('✅', '위치 확인됨! 거의 다 됐어요');
+          } else {
+            toast('❌', '식당 근처에 없어 자동 취소됐어요');
+            noShow = Math.min(3, noShow + 1);
+            if (noShow >= 3) toast('🚫', '노쇼 3회! 오늘 웨이팅이 제한돼요');
+            myWait = null;
+           
+          }
+          renderMenus(); renderMyPage();
+        }, 2600);
+      }
+      // 1순위 품절 시 2순위 전환
+      if (myWait && myWait.m1.remain === 0 && !myWait.switched) {
+        myWait.switched = true;
+        if (myWait.m2) {
+          toast('🔄', `${myWait.m1.name} 품절 → ${myWait.m2.name} 전환`);
+          myWait.menuId = myWait.m2.id;
+          myWait.m1 = myWait.m2; myWait.m2 = null;
+        } else {
+          toast('😔', '품절. 2순위 없어 취소됐어요');
+          myWait = null;
+        }
+        renderMyPage();
+      }
+    }
+  }, 3800);
+}
+
+function cancelRank(rank) {
+  if (rank === 1) {
+    // 1순위 변경 → 웨이팅 시트 다시 열기 (1순위 초기화)
+    if (!confirm('1순위 메뉴를 변경할까요?\n새로 메뉴를 선택해주세요.')) return;
+    selFirst  = null;
+    selSecond = myWait.m2 ? myWait.m2.id : null;
+    // 기존 웨이팅 유지하면서 메뉴만 교체
+    myWait._changing = true;
+    renderWaitSheet();
+    openOv('waitOv');
+  } else {
+    // 2순위만 취소
+    if (!confirm('2순위 메뉴를 취소할까요?')) return;
+    myWait.m2 = null;
+    renderMyPage();
+    toast('✅', '2순위가 취소됐어요');
+  }
+}
+function addSecond() {
+  // 2순위 추가 → 웨이팅 시트에서 2순위만 선택
+  selFirst  = myWait.m1.id;
+  selSecond = null;
+  myWait._addingSecond = true;
+  renderWaitSheet();
+  openOv('waitOv');
+}
+function cancelWait() {
+  if (!confirm('웨이팅을 취소할까요?')) return;
+  myWait = null; renderMenus(); renderMyPage();
+  toast('✅', '웨이팅이 취소됐어요');
+}
+function cancelOrder() {
+  if (myOrder?.status === 'ready') { toast('❌', '이미 준비 완료된 주문은 취소할 수 없어요'); return; }
+  if (!confirm('주문을 취소할까요?\n제작이 시작되면 취소가 불가능해요.')) return;
+  myOrder = null; renderMyPage();
+  toast('✅', '주문이 취소됐어요');
+}
+
+function filterPlace(p, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on')); el.classList.add('on');
+  ['beopak','bukak','bonbu'].forEach(s => {
+    const e = document.getElementById('sec-'+s);
+    if (e) e.style.display = (p==='all'||p===s) ? 'block' : 'none';
+  });
+}
+function openOv(id)  { document.getElementById(id).classList.add('open'); }
+function closeOv(id, e) { if (e && e.target !== document.getElementById(id)) return; document.getElementById(id).classList.remove('open'); }
+// ── 관리자 화면 ──
+let adminOrders = [
+  { num: 521, items: ['☕ 아메리카노 ICE', '🥛 카페라떼 HOT'], time: '12:03', status: 'prep' },
+  { num: 522, items: ['🍫 초코라떼 ICE'], time: '12:05', status: 'prep' },
+  { num: 523, items: ['🥐 크루아상', '☕ 아메리카노 HOT'], time: '12:07', status: 'done' },
+];
+let adminOpen = { beopak: true, bukak: true, bonbu: false };
+
+function adminSetWait(menuId, delta) {
+  // 웨이팅 처리 시 자동 감소 — 직접 조작 불필요
+}
+function adminToggleSold(menuId) {
+  const m = MENUS.find(x => x.id === menuId);
+  if (!m) return;
+
+  const wasSold = m.remain === 0;
+
+  if (wasSold) {
+    // 품절 해제
+    m.remain = 10;
+    toast('✅', `${m.name} 품절 해제됐어요`);
+  } else {
+    // 품절 처리
+    m.remain = 0;
+    m.mWait  = 0;
+    toast('⚠️', `${m.name} 품절 처리됐어요`);
+
+    // 이 메뉴로 웨이팅 중인 사람 있으면 자동 처리
+    if (myWait) {
+      const is1st = myWait.m1.id === menuId;
+      const is2nd = myWait.m2 && myWait.m2.id === menuId;
+
+      if (is1st && !myWait.switched) {
+        // 1순위 품절 → 2순위로 전환 시도
+        myWait.switched = true;
+        if (myWait.m2) {
+          const m2sold = MENUS.find(x => x.id === myWait.m2.id)?.remain === 0;
+          if (m2sold) {
+            // 2순위도 이미 품절 → 바로 취소
+            toast('😔', '1순위·2순위 모두 품절. 웨이팅이 자동 취소됐어요');
+            myWait = null;
+          } else {
+            // 2순위로 전환
+            toast('🔄', `${m.name} 품절 → ${myWait.m2.name}으로 자동 전환됐어요`);
+            myWait.menuId = myWait.m2.id;
+            myWait.m1     = myWait.m2;
+            myWait.m2     = null;
+            const newM = MENUS.find(x => x.id === myWait.menuId);
+            if (newM) {
+              myWait.ahead = newM.mWait;
+              myWait.total = Math.max(newM.mWait, 1);
+              newM.mWait   = newM.mWait + 1;
+            }
+          }
+        } else {
+          // 2순위 없음 → 취소
+          toast('😔', `${m.name} 품절. 2순위가 없어 웨이팅이 취소됐어요`);
+          myWait = null;
+        }
+       
+        renderMyPage();
+
+      } else if (is2nd) {
+        // 2순위가 품절 → 그냥 2순위만 제거 (1순위는 유지)
+        myWait.m2 = null;
+        toast('⚠️', `2순위 ${m.name} 품절. 2순위가 제거됐어요`);
+        renderMyPage();
+
+      } else if (!is1st && myWait.m1.id === menuId || myWait.switched && myWait.m1.id === menuId) {
+        // 전환 후 현재 1순위(= 원래 2순위)가 품절 → 취소
+        toast('😔', '현재 메뉴가 품절됐어요. 웨이팅이 자동 취소됐어요');
+        myWait = null;
+       
+        renderMyPage();
+      }
+    }
+  }
+
+  renderAdminPage();
+  renderMenus();
+}
+function adminToggleOpen(venue) {
+  adminOpen[venue] = !adminOpen[venue];
+  renderAdminPage();
+}
+function adminOrderDone(idx) {
+  adminOrders[idx].status = 'done';
+  toast('✅', `${adminOrders[idx].num}번 준비 완료 처리됐어요`);
+  renderAdminPage();
+}
+
+function renderAdminPage() {
+  const el = document.getElementById('adminContent');
+
+  const menuRows = MENUS.map(m => {
+    const sold = m.remain === 0;
+    const wc = m.mWait === 0 ? 'var(--gr)' : m.mWait <= 5 ? 'var(--yw)' : 'var(--or)';
+    return `
+<div class="admin-menu-row">
+  <div class="admin-menu-bar" style="background:${m.color}"></div>
+  <div class="admin-menu-info">
+    <div class="admin-menu-nm">${m.name}</div>
+    <div class="admin-menu-stock">잔여 ${sold ? '품절' : m.remain + '명분'}</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;flex-shrink:0">
+    <div style="text-align:center">
+      <div style="font-size:1.8rem;font-weight:900;color:${wc};font-variant-numeric:tabular-nums;line-height:1">${sold ? '—' : m.mWait}</div>
+      <div style="font-size:.62rem;color:var(--t3);margin-top:3px">대기 자동</div>
+    </div>
+    <button class="admin-sold-btn ${sold ? 'active' : 'inactive'}" onclick="adminToggleSold(${m.id})">
+      ${sold ? '품절 해제' : '품절 처리'}
+    </button>
+  </div>
+</div>`;
+  }).join('');
+
+  const orderRows = adminOrders.map((o, i) => `
+<div class="admin-order-row">
+  <div class="admin-order-num">${o.num}</div>
+  <div class="admin-order-items">
+    ${o.items.map(it=>`<div class="admin-order-item">${it}</div>`).join('')}
+    <div class="admin-order-time">${o.time} 주문</div>
+  </div>
+  ${o.status === 'prep'
+    ? `<button class="admin-order-btn prep" onclick="adminOrderDone(${i})">준비 완료</button>`
+    : `<div class="admin-order-btn done">완료 ✓</div>`}
+</div>`).join('');
+
+  const toggle = (venue, label) => {
+    const on = adminOpen[venue];
+    return `
+<div class="admin-op-row">
+  <div>
+    <div class="admin-op-label">${label}</div>
+    <div class="admin-op-sub">${on ? '현재 운영 중' : '운영 종료'}</div>
+  </div>
+  <div class="toggle-wrap" onclick="adminToggleOpen('${venue}')">
+    <div class="toggle-track ${on?'on':'off'}">
+      <div class="toggle-thumb"></div>
+    </div>
+  </div>
+</div>`;
+  };
+
+  el.innerHTML = `
+<div class="admin-pg">
+  <div class="admin-notice">⚠️  이 화면은 직원 전용입니다. 카운터 태블릿에서 사용해주세요.</div>
+
+  <div class="admin-section">
+    <div class="admin-sec-title">🍚 법학관 식당 — 메뉴별 대기 인원</div>
+    <div class="admin-card">${menuRows}</div>
+    <div style="font-size:.7rem;color:var(--dt3);margin-top:6px;padding:0 4px">
+      대기 인원은 웨이팅이 처리될 때 자동으로 줄어요. 품절 시에만 버튼을 눌러주세요.
+    </div>
+  </div>
+
+  <div class="admin-section">
+    <div class="admin-sec-title">☕ 카페 주문 목록</div>
+    <div class="admin-card">${orderRows}</div>
+    <div style="font-size:.7rem;color:var(--dt3);margin-top:6px;padding:0 4px">
+      음료 준비가 완료되면 "준비 완료" 버튼을 눌러주세요. 학생에게 알림이 가요.
+    </div>
+  </div>
+
+  <div class="admin-section">
+    <div class="admin-sec-title">🔧 운영 상태 설정</div>
+    <div class="admin-card">
+      ${toggle('beopak', '🍚 법학관 식당')}
+      <div style="height:1px;background:var(--line2);margin:0 18px"></div>
+      ${toggle('bukak', '☕ 북악관 카페')}
+      <div style="height:1px;background:var(--line2);margin:0 18px"></div>
+      ${toggle('bonbu', '☕ 본부관 카페')}
+    </div>
+  </div>
+</div>`;
+}
+
+function goHome() {
+  ['page-home','page-my','page-admin'].forEach(p=>document.getElementById(p).className='page');
+  document.getElementById('page-home').className='page on';
+  ['nav-home','nav-my','nav-admin'].forEach(n=>document.getElementById(n).classList.remove('on'));
+  document.getElementById('nav-home').classList.add('on');
+}
+function goMy() {
+  renderMyPage();
+  ['page-home','page-my','page-admin'].forEach(p=>document.getElementById(p).className='page');
+  document.getElementById('page-my').className='page on';
+  ['nav-home','nav-my','nav-admin'].forEach(n=>document.getElementById(n).classList.remove('on'));
+  document.getElementById('nav-my').classList.add('on');
+}
+function goAdmin() {
+  renderAdminPage();
+  ['page-home','page-my','page-admin'].forEach(p=>document.getElementById(p).className='page');
+  document.getElementById('page-admin').className='page on';
+  ['nav-home','nav-my','nav-admin'].forEach(n=>document.getElementById(n).classList.remove('on'));
+  document.getElementById('nav-admin').classList.add('on');
+}
+let tTimer;
+function toast(ico, txt) {
+  document.getElementById('tIco').textContent = ico;
+  document.getElementById('tTxt').textContent = txt;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(tTimer);
+  tTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
